@@ -1,0 +1,179 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Табло найма: юрист</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Табло сверху, под ним четыре карточки раундов с полями; общие параметры — отдельной полосой */
+:root{
+  --bg:#eef0f3; --panel:#ffffff; --fg:#1b1f27; --muted:#5d6574; --line:#d6dae2;
+  --board:#14181f; --board-fg:#f2f4f7; --board-dim:#7d8696;
+  --c1:#d9534f; --c2:#d08a1e; --c3:#3f7fc9; --c4:#2f9e6a;
+  --display:"Unbounded",system-ui,sans-serif; --body:"Golos Text",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101318; --panel:#191d25; --fg:#e7eaf0; --muted:#98a0ae; --line:#2b313c;
+  --board:#07090c; --board-fg:#f2f4f7; --board-dim:#6c7585; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101318; --panel:#191d25; --fg:#e7eaf0; --muted:#98a0ae; --line:#2b313c;
+  --board:#07090c; --board-fg:#f2f4f7; --board-dim:#6c7585; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(20px,3.4vw,30px);margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.board{background:var(--board);color:var(--board-fg);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--board-dim)}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:14px;align-items:center;cursor:pointer;padding:6px 4px;border-radius:8px}
+.row:focus-visible{outline:2px solid var(--board-fg)}
+.row .name{font-weight:600;min-width:0}
+.row .name small{display:block;color:var(--board-dim);font-weight:400;font-size:12px}
+.bar{height:14px;background:#ffffff14;border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;transition:width .5s}
+.sum{font-family:var(--mono);font-weight:700;font-size:clamp(18px,2.6vw,26px);font-variant-numeric:tabular-nums;text-align:right;min-width:7.5ch}
+.row.hidden .sum{color:var(--board-dim)} .row.hidden .bar i{width:0!important}
+.row.best .sum::after{content:" ✓";color:var(--c4)}
+.btns{display:flex;gap:8px}
+.btns button,.reset{font:inherit;font-size:12px;background:transparent;color:var(--board-fg);border:1px solid #ffffff30;border-radius:6px;padding:4px 10px;cursor:pointer;text-transform:none;letter-spacing:0}
+.common{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+.common h2{width:100%;margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--k);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-family:var(--display);font-weight:500;font-size:15px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+input{font:500 15px var(--mono);font-variant-numeric:tabular-nums;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.common label{width:180px}
+.formula{font-family:var(--mono);font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;word-break:break-word}
+.total{font-family:var(--mono);font-weight:700;font-size:20px;color:var(--k)}
+.note{color:var(--muted);font-size:13px}
+.venn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.venn svg{width:100%;max-width:440px;height:auto;justify-self:center}
+.venn svg text{font-family:var(--display);fill:var(--fg)}
+.ring{fill:none;stroke:var(--muted);stroke-width:2}
+.zone{opacity:0;transition:opacity .4s}
+.zone.on{opacity:.85}
+.mid{fill:var(--line);transition:fill .4s}
+.mid.on{fill:var(--c4)}
+.venn h2{font-family:var(--display);font-weight:500;font-size:17px;margin:0 0 8px}
+.venn p{margin:0 0 10px;max-width:60ch}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:5px 10px;cursor:pointer}
+.pick button.on{border-color:var(--fg);font-weight:600}
+@media (max-width:700px){.venn{grid-template-columns:1fr}}
+@media (max-width:560px){.row{grid-template-columns:1fr auto}.row .bar{grid-column:1/-1;order:3}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Один найм — четыре сценария</h1>
+    <p class="sub">Задача: собственнику «нужен юрист». Считаем, во что обойдётся год. Цифры в полях — пример, подставьте свои из кейса.</p>
+  </header>
+
+  <section class="board" aria-label="Табло">
+    <div class="board-head"><span>Стоимость за 12 месяцев</span>
+      <span class="btns"><button id="showAll" type="button">Открыть все</button><button id="hideAll" type="button">Скрыть все</button></span></div>
+    <div id="rows"></div>
+    <div class="board-head"><span>Нажмите на строку, чтобы открыть или скрыть сумму</span></div>
+  </section>
+
+  <section class="venn">
+    <svg viewBox="0 0 400 330" role="img" aria-label="Три круга: быстро, дёшево, надолго">
+      <defs>
+        <clipPath id="cB"><circle cx="150" cy="120" r="95"/></clipPath>
+        <clipPath id="cD"><circle cx="250" cy="120" r="95"/></clipPath>
+      </defs>
+      <g clip-path="url(#cB)"><circle id="z0" class="zone" cx="250" cy="120" r="95" fill="var(--c1)"/></g>
+      <g clip-path="url(#cB)"><circle id="z1" class="zone" cx="200" cy="205" r="95" fill="var(--c2)"/></g>
+      <g clip-path="url(#cD)"><circle id="z2" class="zone" cx="200" cy="205" r="95" fill="var(--c3)"/></g>
+      <g clip-path="url(#cB)"><g clip-path="url(#cD)"><circle id="z3" class="mid" cx="200" cy="205" r="95"/></g></g>
+      <circle class="ring" cx="150" cy="120" r="95"/><circle class="ring" cx="250" cy="120" r="95"/><circle class="ring" cx="200" cy="205" r="95"/>
+      <text x="110" y="95" text-anchor="middle" font-size="16">Быстро</text>
+      <text x="290" y="95" text-anchor="middle" font-size="16">Дёшево</text>
+      <text x="200" y="262" text-anchor="middle" font-size="16">Надолго</text>
+      <text id="midTxt" x="200" y="155" text-anchor="middle" font-size="13" font-weight="700">?</text>
+    </svg>
+    <div>
+      <h2 id="vTitle"></h2>
+      <p id="vText"></p>
+      <div class="pick" id="pick"></div>
+    </div>
+  </section>
+
+  <section class="common">
+    <h2>Общие параметры</h2>
+    <label>Горизонт, мес<input id="h" type="number" value="12" min="1"></label>
+    <label>Час собственника, ₽<input id="rate" type="number" value="3000" step="500"></label>
+    <label>Упущенное в месяц, пока задача стоит, ₽<input id="lost" type="number" value="50000" step="5000"></label>
+  </section>
+
+  <section class="rounds" id="cards"></section>
+  <p class="note">Поиск считаем так: месяцы поиска × (часы собственника в месяц × стоимость часа + упущенное в месяц). Пока идёт поиск, оклад не платится.</p>
+</div>
+
+<script>
+const R=[
+ {k:'--c1',t:'Раунд 1. Быстро + дёшево',d:'Первый недорогой юрист. Держится недолго, ошибки оплачиваете вы, потом снова поиск.',
+  f:[['oklad','Оклад, ₽/мес',60000],['err','Ошибки, ₽/мес',30000],['repl','Замен за горизонт',2],['sm','Поиск одной замены, мес',1],['hrs','Часы собственника на поиск, ч/мес',20]]},
+ {k:'--c2',t:'Раунд 2. Быстро + надолго',d:'Сильный опытный юрист сразу. Дорого с первого дня.',
+  f:[['oklad','Оклад сильного, ₽/мес',180000],['sm','Поиск, мес',1],['hrs','Часы собственника на поиск, ч/мес',20]]},
+ {k:'--c3',t:'Раунд 3. Дёшево + надолго',d:'Ищем недорогого и хорошего. Долго, участок тянет собственник.',
+  f:[['oklad','Оклад, ₽/мес',80000],['sm','Поиск, мес',4],['hrs','Часы собственника на поиск и задачу, ч/мес',40]]},
+ {k:'--c4',t:'Раунд 4. Под задачу',d:'Сначала поняли задачу: нужен помощник с юробразованием.',
+  f:[['oklad','Оклад помощника, ₽/мес',70000],['sm','Поиск, мес',1],['hrs','Часы собственника на поиск, ч/мес',10]]}
+];
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const v=id=>+document.getElementById(id).value||0;
+const shown=[true,true,true,true];
+const cards=document.getElementById('cards'),rows=document.getElementById('rows');
+R.forEach((r,i)=>{
+  cards.insertAdjacentHTML('beforeend',`<article class="card" style="--k:var(${r.k})"><h3>${r.t}</h3><p>${r.d}</p>
+   ${r.f.map(([id,l,x])=>`<label>${l}<input id="r${i}_${id}" type="number" value="${x}" min="0"></label>`).join('')}
+   <div class="formula" id="f${i}"></div><div class="total" id="t${i}"></div></article>`);
+  rows.insertAdjacentHTML('beforeend',`<div class="row" id="row${i}" tabindex="0" role="button"><div class="name">${r.t.split('. ')[1]}<small>${r.t.split('. ')[0]}</small></div>
+   <div class="bar"><i id="b${i}" style="background:var(${r.k})"></i></div><div class="sum" id="s${i}"></div></div>`);
+});
+function calc(){
+  const H=v('h'),rate=v('rate'),lost=v('lost'),out=[];
+  R.forEach((r,i)=>{
+    const g=id=>v(`r${i}_${id}`),search=m=>m*(g('hrs')*rate+lost);
+    let tot,f;
+    if(i===0){const sm=g('sm')*(1+g('repl')),work=Math.max(0,H-sm);
+      tot=work*(g('oklad')+g('err'))+search(sm);
+      f=`поиск ${sm} мес (первый + ${g('repl')} замены) = ${fmt(search(sm))}; работа ${work} мес × (оклад + ошибки) = ${fmt(work*(g('oklad')+g('err')))}`}
+    else{const sm=g('sm'),work=Math.max(0,H-sm);
+      tot=work*g('oklad')+search(sm);
+      f=`поиск ${sm} мес = ${fmt(search(sm))}; оклад × ${work} мес = ${fmt(work*g('oklad'))}`}
+    out.push(tot);
+    document.getElementById('f'+i).textContent=f;
+    document.getElementById('t'+i).textContent=fmt(tot);
+  });
+  const max=Math.max(...out,1),min=Math.min(...out);
+  out.forEach((t,i)=>{const row=document.getElementById('row'+i);
+    row.classList.toggle('hidden',!shown[i]);
+    row.classList.toggle('best',shown.every(Boolean)&&t===min);
+    document.getElementById('s'+i).textContent=shown[i]?fmt(t):'? ? ?';
+    document.getElementById('b'+i).style.width=(t/max*100)+'%';});
+}
+const V=[
+ ['Ищем должность: быстро + дёшево','Пара кругов, а не центр. Слабый человек, его ошибки оплачиваете вы, через пару месяцев снова поиск.'],
+ ['Ищем должность: быстро + надолго','Сильный и сразу. Дорого с первого дня, и вопрос, нужна ли такая ставка вообще.'],
+ ['Ищем должность: дёшево + надолго','Месяцы поиска. Всё это время участок тянете вы.'],
+ ['Сначала задача — потом должность','В центр попадают раньше поиска: когда понятно, какую задачу закрываете и сколько она стоит бизнесу. Тогда часто нужен другой человек: дешевле, находится быстрее и остаётся дольше.']];
+let active=-1;
+function setActive(i){active=i;
+  [0,1,2,3].forEach(j=>{document.getElementById('z'+j).classList.toggle('on',j===i);
+    document.querySelectorAll('#pick button')[j].classList.toggle('on',j===i)});
+  document.getElementById('midTxt').textContent=i===3?'':'?';
+  document.getElementById('vTitle').textContent=i<0?'Пока ищете должность, выбираете пару':V[i][0];
+  document.getElementById('vText').textContent=i<0?'Все три сразу на этапе поиска почти не бывает. Выберите раунд, чтобы подсветить его пересечение.':V[i][1];}
+R.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.textContent=r.t.split('. ')[0];b.onclick=()=>setActive(active===i?-1:i);document.getElementById('pick').append(b)});
+setActive(-1);
+document.addEventListener('input',calc);
+R.forEach((_,i)=>{const row=document.getElementById('row'+i),tg=()=>{shown[i]=!shown[i];if(shown[i])setActive(i);calc()};
+  row.onclick=tg;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}});
+document.getElementById('showAll').onclick=()=>{shown.fill(true);calc()};
+document.getElementById('hideAll').onclick=()=>{shown.fill(false);calc()};
+calc();
+</script>
+
+</body></html>
