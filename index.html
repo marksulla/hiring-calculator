@@ -1,6 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Табло найма: юрист</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Калькулятор найма — четыре сценария</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="miniapp.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Табло сверху, под ним четыре карточки раундов с полями; общие параметры — отдельной полосой */
@@ -62,15 +67,17 @@ input{font:500 15px var(--mono);font-variant-numeric:tabular-nums;padding:7px 9p
 @media (max-width:560px){.row{grid-template-columns:1fr auto}.row .bar{grid-column:1/-1;order:3}}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
-
+<link rel="stylesheet" href="miniapp.css">
+</head>
+<body>
 <div class="wrap">
   <header>
     <h1>Один найм — четыре сценария</h1>
-    <p class="sub">Задача: собственнику «нужен юрист». Считаем, во что обойдётся год. Цифры в полях — пример, подставьте свои из кейса.</p>
+    <p class="sub">Задача: собственнику «нужен юрист». Считаем, во что обойдётся год. Цифры в полях — пример. Подставьте свои значения и сравните сценарии. Расчёт не является прогнозом стоимости найма.</p>
   </header>
 
   <section class="board" aria-label="Табло">
-    <div class="board-head"><span>Стоимость за 12 месяцев</span>
+    <div class="board-head"><span id="periodTitle">Стоимость за 12 месяцев</span>
       <span class="btns"><button id="showAll" type="button">Открыть все</button><button id="hideAll" type="button">Скрыть все</button></span></div>
     <div id="rows"></div>
     <div class="board-head"><span>Нажмите на строку, чтобы открыть или скрыть сумму</span></div>
@@ -99,7 +106,7 @@ input{font:500 15px var(--mono);font-variant-numeric:tabular-nums;padding:7px 9p
     </div>
   </section>
 
-  <section class="common">
+  <section class="common" id="parameters">
     <h2>Общие параметры</h2>
     <label>Горизонт, мес<input id="h" type="number" value="12" min="1"></label>
     <label>Час собственника, ₽<input id="rate" type="number" value="3000" step="500"></label>
@@ -107,6 +114,14 @@ input{font:500 15px var(--mono);font-variant-numeric:tabular-nums;padding:7px 9p
   </section>
 
   <section class="rounds" id="cards"></section>
+  <section class="result-actions" aria-label="Результат расчёта">
+    <h2>Сохранить результат</h2>
+    <p>Скопируйте сравнение, чтобы сохранить его или отправить Полине.</p>
+    <button id="copyResult" type="button">Скопировать расчёт</button>
+    <p id="copyStatus" role="status" aria-live="polite"></p>
+    <textarea id="resultFallback" aria-label="Результат для копирования" readonly hidden></textarea>
+    <button id="resetValues" type="button" class="secondary">Вернуть пример</button>
+  </section>
   <p class="note">Поиск считаем так: месяцы поиска × (часы собственника в месяц × стоимость часа + упущенное в месяц). Пока идёт поиск, оклад не платится.</p>
 </div>
 
@@ -147,6 +162,9 @@ function calc(){
     document.getElementById('f'+i).textContent=f;
     document.getElementById('t'+i).textContent=fmt(tot);
   });
+  document.getElementById('periodTitle').textContent=`Стоимость за ${H} мес.`;
+  window.hiringResult={months:H,values:out.map((total,i)=>({scenario:R[i].t,total}))};
+  document.dispatchEvent(new Event('hiring:calculated'));
   const max=Math.max(...out,1),min=Math.min(...out);
   out.forEach((t,i)=>{const row=document.getElementById('row'+i);
     row.classList.toggle('hidden',!shown[i]);

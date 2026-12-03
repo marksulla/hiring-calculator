@@ -1,0 +1,27 @@
+/* Touch and Telegram adaptations; retain the calculator's existing visual system. */
+html { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; }
+.wrap { padding-top: max(24px, env(safe-area-inset-top, 0px), var(--telegram-safe-top, 0px)); padding-bottom: max(32px, env(safe-area-inset-bottom, 0px), var(--telegram-safe-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px), var(--telegram-safe-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px), var(--telegram-safe-right, 0px)); }
+input { min-height: 44px; font-size: 16px; }
+button, .pick button, .btns button { min-height: 44px; touch-action: manipulation; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--c3); outline-offset: 3px; }
+.result-actions { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.result-actions h2 { margin: 0; font-size: 20px; }
+.result-actions p { color: var(--muted); }
+.result-actions button { padding: 12px 18px; border: 1px solid var(--fg); border-radius: 8px; background: var(--fg); color: var(--bg); font: inherit; cursor: pointer; }
+.result-actions button.secondary { background: transparent; color: var(--fg); border-color: var(--line); }
+#copyStatus:empty { display: none; }
+#resultFallback { width: 100%; min-height: 180px; margin-bottom: 16px; font: inherit; color: var(--fg); background: var(--bg); }
+[hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .wrap { gap: 16px; }
+  .board { padding: 16px; }
+  .common label { width: 100%; }
+  .row { min-height: 60px; }
+  .sum { font-size: 18px; min-width: 0; overflow-wrap: anywhere; }
+  .result-actions button { width: 100%; margin-top: 8px; }
+  .venn { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+:root { --board-dim: #929cac; }
